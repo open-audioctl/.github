@@ -2,6 +2,11 @@
 
 All notable changes to the `open-audioctl` organization configuration and shared CI workflows are documented here.
 
+## [1.1.0] - 2026-12-31
+
+### Added
+- 15-language organization profile READMEs (`en`, `ru`, `zh-CN`, `zh-TW`, `ja`, `ko`, `ar`, `es`, `fr`, `de`, `pt`, `it`, `tr`, `pl`, `uk`) with language switcher.
+
 ## [1.0.0] - 2026-12-31
 
 ### Added
