@@ -1,0 +1,37 @@
+name: New Vendor Driver Intake
+description: Submit an external vendor driver for incubator/official onboarding under open-audioctl governance.
+labels: ["driver-intake"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        External drivers work immediately with `open-audioctld` without organization approval.
+        Use this form only when applying for **Incubator** or **Official** status per [GOVERNANCE.md](https://github.com/open-audioctl/contract/blob/main/docs/GOVERNANCE.md).
+  - type: input
+    id: repo_url
+    attributes:
+      label: Source Repository URL & Maintainer
+      placeholder: "https://github.com/<user>/open-audioctl-driver-<vendor> (@maintainer)"
+    validations:
+      required: true
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Target Vendor, Models & Honest Feature Status
+      placeholder: |
+        - Model: ...
+        - Supported: battery, ANC/Ambient, EQ
+        - Unsupported / read-only: firmware updates
+    validations:
+      required: true
+  - type: checkboxes
+    id: compliance
+    attributes:
+      label: Governance & Safety Requirements
+      options:
+        - label: Clean-room implementation with compatible redistribution rights (no proprietary binaries, APKs, or raw captures)
+          required: true
+        - label: Zero secrets, real MAC addresses, or excessive permissions (`udev` uses narrow `VID:PID` + `uaccess`, never `0666`/root)
+          required: true
+        - label: Passes `open-audioctl-conformance` (contract `v1.0`) and byte-level protocol vector tests in CI
+          required: true

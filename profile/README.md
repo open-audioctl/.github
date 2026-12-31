@@ -1,0 +1,94 @@
+<p align="center">
+  <img src="../assets/logo.svg" alt="open-audioctl" width="660">
+</p>
+
+<p align="center">
+  <a href="https://github.com/open-audioctl/contract"><img src="https://img.shields.io/badge/Contract-v1.0-0ea5e9.svg" alt="Contract v1.0"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.1-blue.svg" alt="License: MITNC-1.1"></a>
+  <img src="https://img.shields.io/badge/Rust-1.100.1%2B-orange.svg" alt="Rust 1.100.1+">
+  <img src="https://img.shields.io/badge/KDE%20Plasma-6-1d99f3.svg" alt="KDE Plasma 6">
+</p>
+
+<p align="center">
+  <strong>One Linux audio interface for devices across brands</strong><br>
+  Headphones · TWS earbuds · Gaming headsets · USB microphones · Audio interfaces
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> | <a href="README.ru.md">Русский</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.zh-TW.md">繁體中文</a> | <a href="README.ja.md">日本語</a> | <a href="README.ko.md">한국어</a> | <a href="README.ar.md">العربية</a> | <a href="README.es.md">Español</a> | <a href="README.fr.md">Français</a> | <a href="README.de.md">Deutsch</a> | <a href="README.pt.md">Português</a> | <a href="README.it.md">Italiano</a> | <a href="README.tr.md">Türkçe</a> | <a href="README.pl.md">Polski</a> | <a href="README.uk.md">Українська</a>
+</p>
+
+---
+
+## Why open-audioctl?
+
+open-audioctl uses reverse-engineered protocols to control supported headphones, true wireless earbuds, USB microphones, and audio interfaces without proprietary vendor apps or Android APKs. The same Plasma widget and CLI work across brands.
+
+Install only the drivers you need. Each runs in a separate process, so a driver failure is isolated from the rest of the system. The protocol libraries can also be reused in other projects.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["KDE Plasma widget"] <-->|D-Bus| Daemon["open-audioctld"]
+    CLI["open-audioctl CLI"] <-->|D-Bus| Daemon
+    Daemon <--> Sony["Sony driver"]
+    Daemon <--> Tech["Technics driver"]
+    Daemon <--> Razer["Razer driver"]
+    Daemon <--> Soundcore["Soundcore driver"]
+    Daemon <--> Ext["Third-party drivers"]
+```
+
+## Plasma 6 Client Preview
+
+| Device Overview & Mixer | 10-Band Custom Equalizer | Settings & Firmware |
+| :---: | :---: | :---: |
+| <img src="https://raw.githubusercontent.com/open-audioctl/ui-plasma/main/docs/screenshots/overview.png" alt="Device Overview" width="260"> | <img src="https://raw.githubusercontent.com/open-audioctl/ui-plasma/main/docs/screenshots/equalizer.png" alt="Equalizer" width="260"> | <img src="https://raw.githubusercontent.com/open-audioctl/ui-plasma/main/docs/screenshots/firmware.png" alt="Firmware & Settings" width="260"> |
+
+## Quick Install (Arch Linux / AUR)
+
+Install the daemon + CLI, the KDE Plasma 6 widget, and only the vendor drivers for hardware you own:
+
+```bash
+# Core daemon/CLI + Plasma 6 tray widget
+yay -S open-audioctl open-audioctl-plasma
+
+# Add any vendor drivers you need:
+yay -S open-audioctl-driver-sony \
+       open-audioctl-driver-technics \
+       open-audioctl-driver-razer \
+       open-audioctl-driver-soundcore
+
+# Enable the user session daemon
+systemctl --user enable --now open-audioctld.service
+```
+
+Then add **Sound and Audio Devices** to your KDE Plasma panel/system tray or run `open-audioctl list`.
+
+## Repositories
+
+| Repository | Purpose | Packages / Crates |
+|---|---|---|
+| [`contract`](https://github.com/open-audioctl/contract) | Shared specification and driver verification tools | `open-audioctl-contract`, `open-audioctl-transport`, `open-audioctl-conformance` |
+| [`driver-common`](https://github.com/open-audioctl/driver-common) | Shared driver libraries and Linux adapters | `open-audioctl-driver-runtime`, `open-audioctl-transport-linux`, `open-audioctl-airoha` |
+| [`daemon`](https://github.com/open-audioctl/daemon) | Linux session daemon and CLI | AUR: `open-audioctl` |
+| [`ui-plasma`](https://github.com/open-audioctl/ui-plasma) | KDE Plasma 6 audio widget | AUR: `open-audioctl-plasma` |
+| [`driver-template`](https://github.com/open-audioctl/driver-template) | Driver starter kit with a USB microphone example | `open-audioctl-example`, `open-audioctl-driver-example` |
+| [`driver-sony`](https://github.com/open-audioctl/driver-sony) | Sony driver and protocol library, including the WH-1000XM6 | AUR: `open-audioctl-driver-sony` · crate: `open-audioctl-sony` |
+| [`driver-technics`](https://github.com/open-audioctl/driver-technics) | Technics driver and protocol library, including the EAH-AZ100 | AUR: `open-audioctl-driver-technics` · crate: `open-audioctl-technics` |
+| [`driver-razer`](https://github.com/open-audioctl/driver-razer) | Razer driver and protocol library, including the Hammerhead V3 HyperSpeed | AUR: `open-audioctl-driver-razer` · crate: `open-audioctl-razer` |
+| [`driver-soundcore`](https://github.com/open-audioctl/driver-soundcore) | Soundcore driver and protocol library, including the VR P10 | AUR: `open-audioctl-driver-soundcore` · crate: `open-audioctl-soundcore` |
+
+> [!WARNING]
+> **Firmware Update Disclaimer**: Firmware flashing in vendor drivers is experimental and provided **at your own risk**. The authors and contributors accept no liability for bricked or damaged hardware — whenever possible, use the manufacturer's official companion app or updater for firmware upgrades.
+
+## Contributing & Security
+
+- **Authoring a driver or adding a model**: [`DRIVER_AUTHORING.md`](https://github.com/open-audioctl/contract/blob/main/docs/DRIVER_AUTHORING.md)
+- **Contribution rules & clean-room policy**: [`CONTRIBUTING.md`](../CONTRIBUTING.md)
+- **Driver maturity & intake process**: [`GOVERNANCE.md`](https://github.com/open-audioctl/contract/blob/main/docs/GOVERNANCE.md)
+- **Security & firmware safety policy**: [`SECURITY.md`](../SECURITY.md)
+
+## License
+
+All repositories in the `open-audioctl` organization are licensed under **MITNC-1.1** ([`LicenseRef-MITNC-1.1`](../LICENSE)).

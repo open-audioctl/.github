@@ -1,0 +1,46 @@
+name: Bug Report
+description: Report a reproducible bug in open-audioctld, CLI, a vendor driver, or ui-plasma.
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - daemon / CLI (open-audioctl)
+        - Plasma 6 Widget (ui-plasma)
+        - driver-sony
+        - driver-technics
+        - driver-razer
+        - driver-soundcore
+        - contract / driver-common
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Connect device ...
+        2. Run `open-audioctl ...` or open the Plasma popup
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment & redacted diagnostics
+      description: OS/distro, PipeWire/BlueZ/Plasma versions, and redacted `open-audioctl list --json` output (NEVER include real MAC addresses, credentials, or personal files).
+      placeholder: |
+        - Distro / Kernel:
+        - open-audioctl version:
+        - Device model:
+    validations:
+      required: true

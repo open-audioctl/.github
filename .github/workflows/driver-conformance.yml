@@ -1,0 +1,136 @@
+name: Driver Conformance
+
+on:
+  workflow_call:
+    inputs:
+      kind:
+        description: "Driver implementation kind: rust or stdio"
+        required: false
+        type: string
+        default: "rust"
+      contract_ref:
+        description: "Branch, tag, or commit SHA for open-audioctl/contract"
+        required: false
+        type: string
+        default: "main"
+      driver_common_ref:
+        description: "Branch, tag, or commit SHA for open-audioctl/driver-common"
+        required: false
+        type: string
+        default: "main"
+      protocol_crate:
+        description: "OS-agnostic protocol crate name (for Rust boundary check)"
+        required: false
+        type: string
+        default: ""
+      driver_crate:
+        description: "Driver binary crate name (for Rust stdio tests)"
+        required: false
+        type: string
+        default: ""
+      manifest_path:
+        description: "Path to manifest.toml (for stdio mode)"
+        required: false
+        type: string
+        default: "manifest.toml"
+      candidates_path:
+        description: "Path to fixture candidates.json (for stdio mode)"
+        required: false
+        type: string
+        default: "tests/fixtures/candidates.json"
+      driver_exec:
+        description: "Path to built driver executable (for stdio mode)"
+        required: false
+        type: string
+        default: ""
+      verify_script:
+        description: "Optional repository-local verification script invoked directly"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout driver repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Checkout contract SDK
+        uses: actions/checkout@v4
+        with:
+          repository: open-audioctl/contract
+          ref: ${{ inputs.contract_ref }}
+          path: _sdk/contract
+          persist-credentials: false
+
+      - name: Checkout driver-common SDK
+        uses: actions/checkout@v4
+        with:
+          repository: open-audioctl/driver-common
+          ref: ${{ inputs.driver_common_ref }}
+          path: _sdk/driver-common
+          persist-credentials: false
+
+      - name: Install Linux build dependencies
+        if: ${{ inputs.kind == 'rust' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libdbus-1-dev libudev-dev libssl-dev pkg-config python3
+
+      - name: Setup Rust toolchain (MSRV 1.100.1)
+        uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: rustfmt, clippy
+
+      - name: Configure local SDK dependencies
+        if: ${{ inputs.kind == 'rust' }}
+        run: bash _sdk/contract/scripts/export-sdk.sh --dev-config .
+
+      - name: Run repository verification script
+        if: ${{ inputs.verify_script != '' }}
+        env:
+          VERIFY_SCRIPT: ${{ inputs.verify_script }}
+        run: bash -- "$VERIFY_SCRIPT"
+
+      - name: Run Rust formatting, unit/conformance tests, and pedantic clippy
+        if: ${{ inputs.verify_script == '' && inputs.kind == 'rust' }}
+        run: |
+          cargo fmt --all -- --check
+          cargo test --locked --workspace --all-features
+          cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+
+      - name: Verify protocol library dependency boundaries
+        if: ${{ inputs.verify_script == '' && inputs.kind == 'rust' && inputs.protocol_crate != '' }}
+        env:
+          PROTOCOL_CRATE: ${{ inputs.protocol_crate }}
+        run: |
+          TREE=$(cargo tree -p "$PROTOCOL_CRATE" -e normal)
+          for forbidden in bluer hidapi zbus reqwest open-audioctl-driver-runtime open-audioctl-transport-linux; do
+            if grep -q "$forbidden" <<<"$TREE"; then
+              echo "Forbidden Linux/runtime dependency '$forbidden' found in $PROTOCOL_CRATE" >&2
+              exit 1
+            fi
+          done
+
+      - name: Build and run language-neutral stdio DriverRpc v1 conformance
+        if: ${{ inputs.verify_script == '' && inputs.kind == 'stdio' }}
+        env:
+          DRIVER_EXEC: ${{ inputs.driver_exec }}
+          MANIFEST_PATH: ${{ inputs.manifest_path }}
+          CANDIDATES_PATH: ${{ inputs.candidates_path }}
+        run: |
+          if [ -z "$DRIVER_EXEC" ]; then
+            echo "driver_exec input is required when kind=stdio" >&2
+            exit 2
+          fi
+          cargo build --locked --release -p open-audioctl-conformance --manifest-path _sdk/contract/Cargo.toml --target-dir _sdk/contract/target
+          _sdk/contract/target/release/open-audioctl-conformance \
+            --manifest "$MANIFEST_PATH" \
+            --candidates "$CANDIDATES_PATH" \
+            --exec "$DRIVER_EXEC"

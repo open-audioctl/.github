@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability (Private Report)
+    url: https://github.com/open-audioctl/daemon/security/advisories/new
+    about: Please report security or firmware-safety issues privately rather than in public issues.
+  - name: Contract & Authoring Docs
+    url: https://github.com/open-audioctl/contract/blob/main/docs/DRIVER_AUTHORING.md
+    about: Read the v1.0 contract specification and driver authoring guide before opening a request.

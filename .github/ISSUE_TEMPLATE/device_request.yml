@@ -1,0 +1,38 @@
+name: New Device / Model Request
+description: Request support for an additional audio hardware model (headphones, earbuds, gaming headset, USB mic).
+labels: ["device-request"]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Vendor & Model Name
+      placeholder: "e.g. Sony WH-1000XM5 or Razer BlackShark V2 Pro"
+    validations:
+      required: true
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Transport
+      multiple: true
+      options:
+        - Bluetooth Classic (RFCOMM / SPP)
+        - Bluetooth Low Energy (BLE GATT)
+        - Bluetooth ATT over BR/EDR
+        - USB HID (dongle / wired)
+        - USB Audio Control
+    validations:
+      required: true
+  - type: textarea
+    id: identifiers
+    attributes:
+      label: Hardware Identifiers (anonymized)
+      description: USB VID:PID + interface numbers (`lsusb`), Bluetooth modalias / service UUIDs (DO NOT post your real Bluetooth MAC address).
+    validations:
+      required: true
+  - type: textarea
+    id: features
+    attributes:
+      label: Desired Capabilities
+      placeholder: "Battery, ANC/Ambient, EQ, gestures, firmware check, ..."
+    validations:
+      required: true
