@@ -45,7 +45,9 @@ flowchart LR
 | :---: | :---: | :---: |
 | <img src="https://raw.githubusercontent.com/open-audioctl/ui-plasma/main/docs/screenshots/overview.png" alt="Device Overview" width="260"> | <img src="https://raw.githubusercontent.com/open-audioctl/ui-plasma/main/docs/screenshots/equalizer.png" alt="Equalizer" width="260"> | <img src="https://raw.githubusercontent.com/open-audioctl/ui-plasma/main/docs/screenshots/firmware.png" alt="Firmware & Settings" width="260"> |
 
-## Quick Install (Arch Linux / AUR)
+## Quick Install
+
+### Arch Linux (AUR)
 
 Install the daemon + CLI, the KDE Plasma 6 widget, and only the vendor drivers for hardware you own:
 
@@ -63,21 +65,36 @@ yay -S open-audioctl-driver-sony \
 systemctl --user enable --now open-audioctld.service
 ```
 
+### Ubuntu / Debian (`.deb`)
+
+Prebuilt `.deb` packages for Ubuntu 24.04+ (and derivatives such as Kubuntu, Linux Mint, Pop!_OS, KDE Neon, Debian 13+) are attached to each repository's [GitHub Release](https://github.com/open-audioctl/daemon/releases/latest):
+
+```bash
+# Download the core daemon/CLI + the vendor drivers you need (example: v1.0.0)
+curl -fLO https://github.com/open-audioctl/daemon/releases/download/v1.0.0/open-audioctl_1.0.0-1_amd64.deb
+curl -fLO https://github.com/open-audioctl/driver-sony/releases/download/v1.0.0/open-audioctl-driver-sony_1.0.0-1_amd64.deb
+# Optional (KDE Plasma 6 desktops: Kubuntu 24.10+, KDE Neon, Debian 13+):
+curl -fLO https://github.com/open-audioctl/ui-plasma/releases/download/v1.0.0/open-audioctl-plasma_1.0.0-1_all.deb
+
+sudo apt install ./open-audioctl_1.0.0-1_amd64.deb ./open-audioctl-driver-sony_1.0.0-1_amd64.deb
+systemctl --user enable --now open-audioctld.service
+```
+
 Then add **Sound and Audio Devices** to your KDE Plasma panel/system tray or run `open-audioctl list`.
 
 ## Repositories
 
 | Repository | Purpose | Packages / Crates |
 |---|---|---|
-| [`contract`](https://github.com/open-audioctl/contract) | Shared specification and driver verification tools | `open-audioctl-contract`, `open-audioctl-transport`, `open-audioctl-conformance` |
-| [`driver-common`](https://github.com/open-audioctl/driver-common) | Shared driver libraries and Linux adapters | `open-audioctl-driver-runtime`, `open-audioctl-transport-linux`, `open-audioctl-airoha` |
-| [`daemon`](https://github.com/open-audioctl/daemon) | Linux session daemon and CLI | AUR: `open-audioctl` |
-| [`ui-plasma`](https://github.com/open-audioctl/ui-plasma) | KDE Plasma 6 audio widget | AUR: `open-audioctl-plasma` |
-| [`driver-template`](https://github.com/open-audioctl/driver-template) | Driver starter kit with a USB microphone example | `open-audioctl-example`, `open-audioctl-driver-example` |
-| [`driver-sony`](https://github.com/open-audioctl/driver-sony) | Sony driver and protocol library, including the WH-1000XM6 | AUR: `open-audioctl-driver-sony` · crate: `open-audioctl-sony` |
-| [`driver-technics`](https://github.com/open-audioctl/driver-technics) | Technics driver and protocol library, including the EAH-AZ100 | AUR: `open-audioctl-driver-technics` · crate: `open-audioctl-technics` |
-| [`driver-razer`](https://github.com/open-audioctl/driver-razer) | Razer driver and protocol library, including the Hammerhead V3 HyperSpeed | AUR: `open-audioctl-driver-razer` · crate: `open-audioctl-razer` |
-| [`driver-soundcore`](https://github.com/open-audioctl/driver-soundcore) | Soundcore driver and protocol library, including the VR P10 | AUR: `open-audioctl-driver-soundcore` · crate: `open-audioctl-soundcore` |
+| [`contract`](https://github.com/open-audioctl/contract) | Shared specification and driver verification tools | crates: `open-audioctl-contract`, `open-audioctl-transport`, `open-audioctl-conformance` |
+| [`driver-common`](https://github.com/open-audioctl/driver-common) | Shared driver libraries and Linux adapters | crates: `open-audioctl-driver-runtime`, `open-audioctl-transport-linux`, `open-audioctl-airoha` |
+| [`daemon`](https://github.com/open-audioctl/daemon) | Linux session daemon and CLI | AUR & `.deb`: `open-audioctl` · crates: `open-audioctl-daemon`, `open-audioctl-cli` |
+| [`ui-plasma`](https://github.com/open-audioctl/ui-plasma) | KDE Plasma 6 audio widget | AUR & `.deb`: `open-audioctl-plasma` |
+| [`driver-template`](https://github.com/open-audioctl/driver-template) | Driver starter kit with a USB microphone example | template (source only) |
+| [`driver-sony`](https://github.com/open-audioctl/driver-sony) | Sony driver and protocol library, including the WH-1000XM6 | AUR & `.deb`: `open-audioctl-driver-sony` · crate: `open-audioctl-sony` |
+| [`driver-technics`](https://github.com/open-audioctl/driver-technics) | Technics driver and protocol library, including the EAH-AZ100 | AUR & `.deb`: `open-audioctl-driver-technics` · crate: `open-audioctl-technics` |
+| [`driver-razer`](https://github.com/open-audioctl/driver-razer) | Razer driver and protocol library, including the Hammerhead V3 HyperSpeed | AUR & `.deb`: `open-audioctl-driver-razer` · crate: `open-audioctl-razer` |
+| [`driver-soundcore`](https://github.com/open-audioctl/driver-soundcore) | Soundcore driver and protocol library, including the VR P10 | AUR & `.deb`: `open-audioctl-driver-soundcore` · crate: `open-audioctl-soundcore` |
 
 > [!WARNING]
 > **Firmware Update Disclaimer**: Firmware flashing in vendor drivers is experimental and provided **at your own risk**. The authors and contributors accept no liability for bricked or damaged hardware — whenever possible, use the manufacturer's official companion app or updater for firmware upgrades.
