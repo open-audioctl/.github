@@ -74,10 +74,10 @@ Prebuilt `.deb` packages for Ubuntu 24.04+ (and derivatives such as Kubuntu, Lin
 curl -fLO https://github.com/open-audioctl/daemon/releases/download/v1.1.2/open-audioctl_1.1.2-1_amd64.deb
 curl -fLO https://github.com/open-audioctl/driver-sony/releases/download/v1.1.2/open-audioctl-driver-sony_1.1.2-1_amd64.deb
 # Optional (KDE Plasma 6 desktops: Kubuntu 24.10+, KDE Neon, Debian 13+):
-curl -fLO https://github.com/open-audioctl/ui-plasma/releases/download/v1.1.2/open-audioctl-plasma_1.1.2-1_all.deb
+curl -fLO https://github.com/open-audioctl/ui-plasma/releases/download/v1.1.3/open-audioctl-plasma_1.1.3-1_all.deb
 
 # Install all downloaded packages together (omit the plasma .deb on non-KDE desktops)
-sudo apt install ./open-audioctl_1.1.2-1_amd64.deb ./open-audioctl-driver-sony_1.1.2-1_amd64.deb ./open-audioctl-plasma_1.1.2-1_all.deb
+sudo apt install ./open-audioctl_1.1.2-1_amd64.deb ./open-audioctl-driver-sony_1.1.2-1_amd64.deb ./open-audioctl-plasma_1.1.3-1_all.deb
 systemctl --user enable --now open-audioctld.service
 ```
 
