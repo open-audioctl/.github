@@ -33,6 +33,7 @@ Install only the drivers you need. Each runs in a separate process, so a driver 
 ```mermaid
 flowchart LR
     UI["KDE Plasma widget"] <-->|D-Bus| Daemon["open-audioctld"]
+    Omarchy["Omarchy widget"] <-->|session| CLI
     CLI["open-audioctl CLI"] <-->|D-Bus| Daemon
     Daemon <--> Sony["Sony driver"]
     Daemon <--> Tech["Technics driver"]
@@ -51,39 +52,15 @@ flowchart LR
 
 ### Arch Linux (AUR)
 
-Install the daemon + CLI, the KDE Plasma 6 widget, and only the vendor drivers for hardware you own:
+For Plasma 6, run `paru -S open-audioctl-plasma` or `yay -S open-audioctl-plasma`. The package includes the base service as a dependency. You can also use [KDE Store](https://store.kde.org/p/2386000/) for the standalone mixer.
 
-```bash
-# Core daemon/CLI + Plasma 6 tray widget
-yay -S open-audioctl open-audioctl-plasma
+For Omarchy 4.5 or 4.6, run `omarchy plugin add https://github.com/open-audioctl/ui-omarchy.git --enable`. The [plugin guide](https://github.com/open-audioctl/ui-omarchy) covers the AUR and restoring the stock audio widget.
 
-# Add any vendor drivers you need:
-yay -S open-audioctl-driver-sony \
-       open-audioctl-driver-technics \
-       open-audioctl-driver-razer \
-       open-audioctl-driver-soundcore
-
-# Enable the user session daemon
-systemctl --user enable --now open-audioctld.service
-```
+Connect a supported device, open **Sound**, choose **Install driver** or **Install components**, then review the packages before opening the terminal. For CLI-only use, install `open-audioctl` and run `open-audioctl suggest`.
 
 ### Ubuntu / Debian (`.deb`)
 
-Prebuilt `.deb` packages for Ubuntu 24.04+ (and derivatives such as Kubuntu, Linux Mint, Pop!_OS, KDE Neon, Debian 13+) are attached to each repository's [GitHub Release](https://github.com/open-audioctl/daemon/releases/latest):
-
-```bash
-# Download the core daemon/CLI + the vendor drivers you need
-curl -fLO https://github.com/open-audioctl/daemon/releases/download/v1.1.2/open-audioctl_1.1.2-1_amd64.deb
-curl -fLO https://github.com/open-audioctl/driver-sony/releases/download/v1.1.2/open-audioctl-driver-sony_1.1.2-1_amd64.deb
-# Optional (KDE Plasma 6 desktops: Kubuntu 24.10+, KDE Neon, Debian 13+):
-curl -fLO https://github.com/open-audioctl/ui-plasma/releases/download/v1.1.4/open-audioctl-plasma_1.1.4-1_all.deb
-
-# Install all downloaded packages together (omit the plasma .deb on non-KDE desktops)
-sudo apt install ./open-audioctl_1.1.2-1_amd64.deb ./open-audioctl-driver-sony_1.1.2-1_amd64.deb ./open-audioctl-plasma_1.1.4-1_all.deb
-systemctl --user enable --now open-audioctld.service
-```
-
-Then add **Sound and Audio Devices** to your KDE Plasma panel/system tray or run `open-audioctl list`.
+Install [the Plasma widget](https://github.com/open-audioctl/ui-plasma/releases/latest) on Debian 13 KDE or Kubuntu 26.04. It checks SHA-256 and package metadata before proposing a local APT transaction. Update the widget to get new release hashes. The [base and CLI](https://github.com/open-audioctl/daemon/releases/latest) also support Ubuntu 24.04. Native packages target amd64.
 
 ## Repositories
 
@@ -93,6 +70,7 @@ Then add **Sound and Audio Devices** to your KDE Plasma panel/system tray or run
 | [`driver-common`](https://github.com/open-audioctl/driver-common) | Shared driver libraries and Linux adapters | crates: `open-audioctl-driver-runtime`, `open-audioctl-transport-linux`, `open-audioctl-airoha` |
 | [`daemon`](https://github.com/open-audioctl/daemon) | Linux session daemon and CLI | AUR & `.deb`: `open-audioctl` · crates: `open-audioctl-daemon`, `open-audioctl-cli` |
 | [`ui-plasma`](https://github.com/open-audioctl/ui-plasma) | KDE Plasma 6 audio widget | AUR & `.deb`: `open-audioctl-plasma` |
+| [`ui-omarchy`](https://github.com/open-audioctl/ui-omarchy) | Omarchy bar widget | Git and AUR `open-audioctl-omarchy` |
 | [`driver-template`](https://github.com/open-audioctl/driver-template) | Driver starter kit with a USB microphone example | template (source only) |
 | [`driver-sony`](https://github.com/open-audioctl/driver-sony) | Sony driver and protocol library, including the WH-1000XM6 | AUR & `.deb`: `open-audioctl-driver-sony` · crate: `open-audioctl-sony` |
 | [`driver-technics`](https://github.com/open-audioctl/driver-technics) | Technics driver and protocol library, including the EAH-AZ100 | AUR & `.deb`: `open-audioctl-driver-technics` · crate: `open-audioctl-technics` |

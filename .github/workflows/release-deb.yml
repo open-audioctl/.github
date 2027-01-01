@@ -1,287 +1,145 @@
-name: Build and Release Debian/Ubuntu Package
+name: Build or promote a Debian package
 
+# Dispatch on the source commit with a proposed tag. Test the resulting artifact
+# and pin its digest in clients. After tagging that commit, dispatch again with
+# the successful run ID and the approved digest. Promotion never builds a package.
 on:
   workflow_call:
     inputs:
-      kind:
-        description: "Package kind: daemon, driver, or plasma"
-        required: true
-        type: string
-      pkg_name:
-        description: "Debian package name (e.g. open-audioctl)"
-        required: true
-        type: string
-      pkg_desc:
-        description: "Short Debian package description"
-        required: true
-        type: string
-      driver_vendor:
-        description: "Vendor slug for driver manifests (sony, technics, razer, soundcore)"
-        required: false
-        type: string
-        default: ""
-      has_udev:
-        description: "Whether the driver ships udev/70-<pkg_name>.rules"
-        required: false
-        type: boolean
-        default: false
-      extra_depends:
-        description: "Comma-separated Debian runtime dependencies"
-        required: false
-        type: string
-        default: ""
-      recommends:
-        description: "Comma-separated Debian Recommends"
-        required: false
-        type: string
-        default: ""
-      suggests:
-        description: "Comma-separated Debian Suggests"
-        required: false
-        type: string
-        default: ""
       release_tag:
-        description: "Release tag to build and upload to (defaults to current tag ref)"
-        required: false
+        description: Proposed or existing vX.Y.Z tag
+        required: true
+        type: string
+      candidate_run_id:
+        description: Successful build run ID, empty to build only
+        type: string
+        default: ""
+      sha256:
+        description: Independently approved .deb SHA-256 for promotion
         type: string
         default: ""
       contract_ref:
-        description: "Git ref for open-audioctl/contract"
-        required: false
+        description: Full open-audioctl/contract commit for Rust builds
         type: string
-        default: "main"
+        default: ""
       driver_common_ref:
-        description: "Git ref for open-audioctl/driver-common"
-        required: false
+        description: Full open-audioctl/driver-common commit for driver builds
         type: string
-        default: "main"
+        default: ""
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  TAG: ${{ inputs.release_tag }}
+  REPO: ${{ github.event.repository.name }}
 
 jobs:
-  build-deb:
+  build:
+    if: inputs.candidate_run_id == '' && inputs.sha256 == ''
     runs-on: ubuntu-24.04
     steps:
-      - name: Resolve target release tag
-        id: meta
+      - name: Validate release coordinates
         env:
-          INPUT_TAG: ${{ inputs.release_tag }}
-          REF_NAME: ${{ github.ref_name }}
-          REF_TYPE: ${{ github.ref_type }}
+          CONTRACT: ${{ inputs.contract_ref }}
+          COMMON: ${{ inputs.driver_common_ref }}
         run: |
-          if [ -n "$INPUT_TAG" ]; then
-            TAG="$INPUT_TAG"
-          elif [ "$REF_TYPE" = "tag" ]; then
-            TAG="$REF_NAME"
-          else
-            echo "error: release_tag input is required outside tag pushes" >&2
-            exit 2
-          fi
-          DEB_VER="${TAG#v}-1"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "deb_ver=$DEB_VER" >> "$GITHUB_OUTPUT"
-
-      - name: Checkout repository at release tag
-        uses: actions/checkout@v4
+          [[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ $REPO != ui-plasma ]]; then [[ $CONTRACT =~ ^[0-9a-f]{40}$ ]]; fi
+          if [[ $REPO == driver-* ]]; then [[ $COMMON =~ ^[0-9a-f]{40}$ ]]; fi
+      - name: Check out the verified builder revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          ref: ${{ steps.meta.outputs.tag }}
+          repository: open-audioctl/.github
+          ref: a958b8f8ab966392a5f54a881c5967415df946ab
+          path: builder
           persist-credentials: false
-
-      - name: Checkout contract SDK
-        if: ${{ inputs.kind == 'daemon' || inputs.kind == 'driver' }}
-        uses: actions/checkout@v4
+      - name: Check out the candidate source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          path: ${{ env.REPO }}
+          persist-credentials: false
+      - name: Check out contract SDK
+        if: env.REPO != 'ui-plasma'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: open-audioctl/contract
           ref: ${{ inputs.contract_ref }}
-          path: _sdk/contract
+          path: contract
           persist-credentials: false
-
-      - name: Checkout driver-common SDK
-        if: ${{ inputs.kind == 'driver' }}
-        uses: actions/checkout@v4
+      - name: Check out driver-common SDK
+        if: startsWith(env.REPO, 'driver-')
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: open-audioctl/driver-common
           ref: ${{ inputs.driver_common_ref }}
-          path: _sdk/driver-common
+          path: driver-common
           persist-credentials: false
-
       - name: Install build dependencies
-        if: ${{ inputs.kind == 'daemon' || inputs.kind == 'driver' }}
+        if: env.REPO != 'ui-plasma'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            dpkg-dev libdbus-1-dev libudev-dev libssl-dev pkg-config python3
-
-      - name: Setup Rust toolchain (MSRV 1.100.1)
-        if: ${{ inputs.kind == 'daemon' || inputs.kind == 'driver' }}
-        uses: dtolnay/rust-toolchain@1.100.1
-
-      - name: Configure local SDK and build release binaries
-        if: ${{ inputs.kind == 'daemon' || inputs.kind == 'driver' }}
-        env:
-          KIND: ${{ inputs.kind }}
+          sudo apt-get install -y --no-install-recommends dpkg-dev libdbus-1-dev libudev-dev libssl-dev pkg-config python3
+          rustup toolchain install 1.100.1 --profile minimal
+          echo 'RUSTUP_TOOLCHAIN=1.100.1' >> "$GITHUB_ENV"
+      - name: Build and verify the release candidate
         run: |
-          if [ "$KIND" = "daemon" ]; then
-            bash _sdk/contract/scripts/export-sdk.sh --contract-only --dev-config .
-          else
-            bash _sdk/contract/scripts/export-sdk.sh --dev-config .
-          fi
-          cargo build --locked --release
-
-      - name: Assemble .deb package
-        id: deb
-        env:
-          KIND: ${{ inputs.kind }}
-          PKG_NAME: ${{ inputs.pkg_name }}
-          PKG_DESC: ${{ inputs.pkg_desc }}
-          DEB_VER: ${{ steps.meta.outputs.deb_ver }}
-          DRIVER_VENDOR: ${{ inputs.driver_vendor }}
-          HAS_UDEV: ${{ inputs.has_udev }}
-          EXTRA_DEPENDS: ${{ inputs.extra_depends }}
-          RECOMMENDS: ${{ inputs.recommends }}
-          SUGGESTS: ${{ inputs.suggests }}
-          REPO_URL: https://github.com/${{ github.repository }}
+          bash builder/scripts/build-deb.sh "$REPO" "$TAG" out
+          digest=$(cut -d' ' -f1 out/*.deb.sha256)
+          bash builder/scripts/release-deb.sh "$REPO" "$TAG" out "$digest"
+          printf 'Run %s\n\nSource %s\n\nSHA-256 %s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" "$digest" >> "$GITHUB_STEP_SUMMARY"
+      - name: Test installed service and CLI on Ubuntu 24.04
+        if: env.REPO == 'daemon'
         run: |
-          set -euo pipefail
-          STAGE=$(mktemp -d)
-          PKGROOT="$STAGE/pkgroot"
-          mkdir -p "$PKGROOT/DEBIAN"
+          sudo apt-get install -y --no-install-recommends ./out/*.deb
+          open-audioctl --help
+          open-audioctld --once --fixture-dir daemon/tests/fixtures | jq -e 'length > 0' >/dev/null
+      - name: Save tested bytes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deb-${{ inputs.release_tag }}
+          path: out/
+          if-no-files-found: error
+          compression-level: 0
 
-          if [ "$KIND" = "plasma" ]; then
-            ARCH="all"
-            DEST="$PKGROOT/usr/share/plasma/plasmoids/io.github.open_audioctl.plasma"
-            install -Dm644 plasmoid/metadata.json "$DEST/metadata.json"
-            install -Dm644 -t "$DEST/contents/config" \
-              plasmoid/contents/config/config.qml \
-              plasmoid/contents/config/main.xml
-            install -Dm644 -t "$DEST/contents/ui" \
-              plasmoid/contents/ui/*.qml \
-              plasmoid/contents/ui/*.js
-            install -Dm644 README.md "$PKGROOT/usr/share/doc/${PKG_NAME}/README.md"
-            install -Dm644 LICENSE "$PKGROOT/usr/share/doc/${PKG_NAME}/copyright"
-            SHLIBS=""
-          elif [ "$KIND" = "daemon" ]; then
-            ARCH=$(dpkg --print-architecture)
-            install -Dm755 target/release/open-audioctl "$PKGROOT/usr/bin/open-audioctl"
-            install -Dm755 target/release/open-audioctld "$PKGROOT/usr/bin/open-audioctld"
-            strip --strip-unneeded "$PKGROOT/usr/bin/open-audioctl" "$PKGROOT/usr/bin/open-audioctld"
-            install -Dm644 data/open-audioctld.service \
-              "$PKGROOT/usr/lib/systemd/user/open-audioctld.service"
-            install -Dm644 data/io.github.open_audioctl.Daemon.service \
-              "$PKGROOT/usr/share/dbus-1/services/io.github.open_audioctl.Daemon.service"
-            install -Dm644 README.md "$PKGROOT/usr/share/doc/${PKG_NAME}/README.md"
-            install -Dm644 LICENSE "$PKGROOT/usr/share/doc/${PKG_NAME}/copyright"
-            mkdir -p "$STAGE/shlib/debian"
-            printf 'Source: %s\n\nPackage: %s\nArchitecture: %s\n' "$PKG_NAME" "$PKG_NAME" "$ARCH" \
-              > "$STAGE/shlib/debian/control"
-            SHLIBS=$(cd "$STAGE/shlib" && dpkg-shlibdeps -O \
-              "$PKGROOT/usr/bin/open-audioctl" \
-              "$PKGROOT/usr/bin/open-audioctld" | sed -n 's/^shlibs:Depends=//p')
-          elif [ "$KIND" = "driver" ]; then
-            ARCH=$(dpkg --print-architecture)
-            install -Dm755 "target/release/${PKG_NAME}" \
-              "$PKGROOT/usr/lib/open-audioctl/drivers/${PKG_NAME}"
-            strip --strip-unneeded "$PKGROOT/usr/lib/open-audioctl/drivers/${PKG_NAME}"
-            install -Dm644 manifest.toml \
-              "$PKGROOT/usr/share/open-audioctl/drivers/${DRIVER_VENDOR}.toml"
-            if [ "$HAS_UDEV" = "true" ]; then
-              install -Dm644 "udev/70-${PKG_NAME}.rules" \
-                "$PKGROOT/usr/lib/udev/rules.d/70-${PKG_NAME}.rules"
-              cat > "$PKGROOT/DEBIAN/postinst" <<'POSTINST'
-          #!/bin/sh
-          set -e
-          if [ "$1" = "configure" ] && command -v udevadm >/dev/null 2>&1; then
-              udevadm control --reload-rules || true
-              udevadm trigger --subsystem-match=hidraw || true
-          fi
-          POSTINST
-              chmod 0755 "$PKGROOT/DEBIAN/postinst"
-            fi
-            [ -f README.md ] && install -Dm644 README.md "$PKGROOT/usr/share/doc/${PKG_NAME}/README.md"
-            [ -f PROTOCOL.md ] && install -Dm644 PROTOCOL.md "$PKGROOT/usr/share/doc/${PKG_NAME}/PROTOCOL.md"
-            install -Dm644 LICENSE "$PKGROOT/usr/share/doc/${PKG_NAME}/copyright"
-            mkdir -p "$STAGE/shlib/debian"
-            printf 'Source: %s\n\nPackage: %s\nArchitecture: %s\n' "$PKG_NAME" "$PKG_NAME" "$ARCH" \
-              > "$STAGE/shlib/debian/control"
-            SHLIBS=$(cd "$STAGE/shlib" && dpkg-shlibdeps -O \
-              "$PKGROOT/usr/lib/open-audioctl/drivers/${PKG_NAME}" | sed -n 's/^shlibs:Depends=//p')
-          else
-            echo "error: unknown kind '$KIND'" >&2
-            exit 2
-          fi
-
-          DEPENDS=""
-          for part in "$SHLIBS" "$EXTRA_DEPENDS"; do
-            if [ -n "$part" ]; then
-              DEPENDS="${DEPENDS:+${DEPENDS}, }${part}"
-            fi
-          done
-          INSTALLED_SIZE=$(du -sk "$PKGROOT" | awk '{print $1}')
-
-          {
-            echo "Package: ${PKG_NAME}"
-            echo "Version: ${DEB_VER}"
-            echo "Section: sound"
-            echo "Priority: optional"
-            echo "Architecture: ${ARCH}"
-            echo "Installed-Size: ${INSTALLED_SIZE}"
-            [ -n "$DEPENDS" ] && echo "Depends: ${DEPENDS}"
-            [ -n "$RECOMMENDS" ] && echo "Recommends: ${RECOMMENDS}"
-            [ -n "$SUGGESTS" ] && echo "Suggests: ${SUGGESTS}"
-            echo "Maintainer: Aleksandr Ryzhkov <ok.inferno@gmail.com>"
-            echo "Homepage: ${REPO_URL}"
-            echo "Description: ${PKG_DESC}"
-          } > "$PKGROOT/DEBIAN/control"
-
-          DEB_FILE="${PKG_NAME}_${DEB_VER}_${ARCH}.deb"
-          dpkg-deb --root-owner-group --build "$PKGROOT" "$DEB_FILE"
-          sha256sum "$DEB_FILE" > "${DEB_FILE}.sha256"
-
-          echo "=== .deb metadata ==="
-          dpkg-deb -I "$DEB_FILE"
-          echo "=== .deb contents ==="
-          dpkg-deb -c "$DEB_FILE"
-
-          echo "deb_file=$DEB_FILE" >> "$GITHUB_OUTPUT"
-          echo "sha_file=${DEB_FILE}.sha256" >> "$GITHUB_OUTPUT"
-          rm -rf "$STAGE"
-
-      - name: Verify .deb package on Ubuntu 24.04
+  promote:
+    if: inputs.candidate_run_id != '' || inputs.sha256 != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    concurrency: deb-release-${{ inputs.release_tag }}
+    steps:
+      - name: Require a successful candidate build from this repository
+        id: candidate
         env:
-          KIND: ${{ inputs.kind }}
-          PKG_NAME: ${{ inputs.pkg_name }}
-          DEB_FILE: ${{ steps.deb.outputs.deb_file }}
+          RUN_ID: ${{ inputs.candidate_run_id }}
+          EXPECTED: ${{ inputs.sha256 }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          if [ "$KIND" = "daemon" ]; then
-            sudo apt-get update
-            sudo apt-get install -y "./${DEB_FILE}"
-            open-audioctl --help >/dev/null
-            open-audioctld --once --fixture-dir daemon/tests/fixtures >/dev/null
-          elif [ "$KIND" = "driver" ]; then
-            TMP=$(mktemp -d)
-            dpkg-deb -x "$DEB_FILE" "$TMP"
-            "$TMP/usr/lib/open-audioctl/drivers/${PKG_NAME}" models --json | python3 -m json.tool >/dev/null
-            rm -rf "$TMP"
-          elif [ "$KIND" = "plasma" ]; then
-            TMP=$(mktemp -d)
-            dpkg-deb -x "$DEB_FILE" "$TMP"
-            python3 -m json.tool \
-              "$TMP/usr/share/plasma/plasmoids/io.github.open_audioctl.plasma/metadata.json" >/dev/null
-            rm -rf "$TMP"
-          fi
-
-      - name: Upload .deb and checksum to GitHub Release
+          [[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && $RUN_ID =~ ^[1-9][0-9]*$ && $EXPECTED =~ ^[0-9a-f]{64}$ ]]
+          source_sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" | jq -er '
+            select(.event == "workflow_dispatch" and .conclusion == "success" and
+                   .path == ".github/workflows/release-deb.yml" and .head_repository.id == .repository.id) | .head_sha')
+          echo "commit=$source_sha" >> "$GITHUB_OUTPUT"
+      - name: Check out only the release verifier
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: open-audioctl/.github
+          ref: a958b8f8ab966392a5f54a881c5967415df946ab
+          path: builder
+          persist-credentials: false
+      - name: Retrieve prebuilt package and checksum
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: deb-${{ inputs.release_tag }}
+          run-id: ${{ inputs.candidate_run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidate
+      - name: Verify tag, approved digest and metadata, then publish once
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.meta.outputs.tag }}
-          DEB_FILE: ${{ steps.deb.outputs.deb_file }}
-          SHA_FILE: ${{ steps.deb.outputs.sha_file }}
-        run: |
-          set -euo pipefail
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$DEB_FILE" "$SHA_FILE" --clobber
-          else
-            gh release create "$TAG" "$DEB_FILE" "$SHA_FILE" --title "$TAG" --generate-notes
-          fi
+          EXPECTED: ${{ inputs.sha256 }}
+          COMMIT: ${{ steps.candidate.outputs.commit }}
+        run: bash builder/scripts/release-deb.sh "$REPO" "$TAG" "$RUNNER_TEMP/candidate" "$EXPECTED" --publish "$COMMIT"

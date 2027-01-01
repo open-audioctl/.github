@@ -57,12 +57,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout driver repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
 
       - name: Checkout contract SDK
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: open-audioctl/contract
           ref: ${{ inputs.contract_ref }}
@@ -70,7 +70,7 @@ jobs:
           persist-credentials: false
 
       - name: Checkout driver-common SDK
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: open-audioctl/driver-common
           ref: ${{ inputs.driver_common_ref }}
@@ -83,10 +83,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libdbus-1-dev libudev-dev libssl-dev pkg-config python3
 
-      - name: Setup Rust toolchain (MSRV 1.100.1)
-        uses: dtolnay/rust-toolchain@1.100.1
-        with:
-          components: rustfmt, clippy
+      - name: Install Rust 1.100.1
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
 
       - name: Configure local SDK dependencies
         if: ${{ inputs.kind == 'rust' }}
