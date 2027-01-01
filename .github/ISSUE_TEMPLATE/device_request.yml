@@ -1,5 +1,5 @@
-name: New Device / Model Request
-description: Request support for an additional audio hardware model (headphones, earbuds, gaming headset, USB mic).
+name: Request a device or brand
+description: Tell us the exact model and the name of its companion app.
 labels: ["device-request"]
 body:
   - type: input
@@ -9,10 +9,18 @@ body:
       placeholder: "e.g. Sony WH-1000XM5 or Razer BlackShark V2 Pro"
     validations:
       required: true
+  - type: input
+    id: companion_app
+    attributes:
+      label: Manufacturer's app
+      description: Which mobile or Windows app controls this device? Enter “unknown” if you are unsure.
+      placeholder: Sony Sound Connect
+    validations:
+      required: true
   - type: dropdown
     id: transport
     attributes:
-      label: Transport
+      label: Connection (optional)
       multiple: true
       options:
         - Bluetooth Classic (RFCOMM / SPP)
@@ -20,19 +28,13 @@ body:
         - Bluetooth ATT over BR/EDR
         - USB HID (dongle / wired)
         - USB Audio Control
-    validations:
-      required: true
   - type: textarea
     id: identifiers
     attributes:
-      label: Hardware Identifiers (anonymized)
-      description: USB VID:PID + interface numbers (`lsusb`), Bluetooth modalias / service UUIDs (DO NOT post your real Bluetooth MAC address).
-    validations:
-      required: true
+      label: Hardware identifiers (optional)
+      description: USB VID/PID or Bluetooth service UUIDs are helpful. Keep device addresses and serial numbers private.
   - type: textarea
     id: features
     attributes:
-      label: Desired Capabilities
-      placeholder: "Battery, ANC/Ambient, EQ, gestures, firmware check, ..."
-    validations:
-      required: true
+      label: Which features would you like to use? (optional)
+      placeholder: Battery levels, ANC, ambient sound, EQ, gestures
