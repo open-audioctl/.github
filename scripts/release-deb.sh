@@ -26,7 +26,7 @@ if [[ $# == 4 ]]; then exit 0; fi
 
 [[ $6 =~ ^[0-9a-f]{40}$ ]] || fail 'expected a full source commit SHA'
 export GH_REPO=open-audioctl/$repo
-[[ $(gh api "repos/$GH_REPO/commits/tags/$tag" --jq .sha) == "$6" ]] || fail 'release tag differs from tested source commit'
+[[ $(gh api "repos/$GH_REPO/commits/$tag" --jq .sha) == "$6" ]] || fail 'release tag differs from tested source commit'
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 compare_asset() {
