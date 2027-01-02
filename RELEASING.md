@@ -94,17 +94,17 @@ Promotion rejects a run from another repository, an unsuccessful build, a tag/so
 
 ### Pinning mixed versions in both clients
 
-Collect every daemon/driver `.deb` and `.deb.sha256` in one directory. Keep the real per-component versions; they are not necessarily equal. Example:
+Collect every daemon/driver `.deb` and `.deb.sha256` in one directory. Fetch each AUR clone at `$AUR_ROOT/<package>` so its `origin/master` matches the published recipe for that component. The generator treats these clones as read-only inputs. Use each component's actual release version.
 
 ```bash
-python3 .github/scripts/pin-debs.py 1.2.0 "$DEB_DIR" \
+python3 .github/scripts/pin-debs.py 1.2.0 "$DEB_DIR" --aur-root "$AUR_ROOT" \
   --component daemon=1.2.2 --component technics=1.2.1 --component fifine=1.0.0 \
   > /tmp/open-audioctl-Release.js
 install -m644 /tmp/open-audioctl-Release.js ui-plasma/plasmoid/contents/ui/Release.js
 install -m644 /tmp/open-audioctl-Release.js ui-omarchy/Release.js
 ```
 
-The utility validates package name/version/architecture and the checksum sidecar. It stops the entire update on a missing or mismatched file. Test the pinned transaction paths before releasing either client.
+The generator checks Debian package metadata and checksums, and pins each AUR `origin/master` commit and its full `pkgver-pkgrel` from the committed `.SRCINFO`. Missing or mismatched input stops generation. Both clients verify all pinned AUR commits and versions in the transaction before running `makepkg`. Test the pinned transaction paths before releasing either client.
 
 ## 6. GitHub, AUR, Store, and Omarchy
 
