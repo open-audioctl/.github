@@ -51,7 +51,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           repository: open-audioctl/.github
-          ref: a5e61b181ed17d57e653bf13f9f2926a234c4c5a
+          ref: 5fcd59d12bfb239fa5d059c6bd8e52ef47f2734a
           path: builder
           persist-credentials: false
       - name: Check out the candidate source
@@ -127,7 +127,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: open-audioctl/.github
-          ref: a5e61b181ed17d57e653bf13f9f2926a234c4c5a
+          ref: 5fcd59d12bfb239fa5d059c6bd8e52ef47f2734a
           path: builder
           persist-credentials: false
       - name: Retrieve prebuilt package and checksum
