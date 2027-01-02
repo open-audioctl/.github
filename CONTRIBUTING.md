@@ -10,6 +10,8 @@ We reject commits and pull requests that contain AI or LLM `Co-Authored-By:` tra
 
 ## Contribution guides
 
+Maintainers publishing packages follow [RELEASING](RELEASING.md) for artifact order, immutable candidate promotion, channel updates, and rollback.
+
 Please read the canonical contribution, clean-room protocol, asset-rights, and governance guides in [`open-audioctl/contract`](https://github.com/open-audioctl/contract):
 
 - [`docs/CONTRIBUTING.md`](https://github.com/open-audioctl/contract/blob/main/docs/CONTRIBUTING.md)

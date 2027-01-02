@@ -34,9 +34,9 @@ case $repo in
         description='Vendor-agnostic audio device control daemon and CLI'
         depends='dbus-user-session | dbus-x11, pipewire, pulseaudio-utils'
         recommends=bluez
-        suggests='open-audioctl-plasma, open-audioctl-driver-sony, open-audioctl-driver-technics, open-audioctl-driver-razer, open-audioctl-driver-soundcore'
+        suggests='open-audioctl-plasma, open-audioctl-driver-sony, open-audioctl-driver-technics, open-audioctl-driver-razer, open-audioctl-driver-soundcore, open-audioctl-driver-fifine'
         ;;
-    driver-razer|driver-sony|driver-soundcore|driver-technics)
+    driver-fifine|driver-razer|driver-sony|driver-soundcore|driver-technics)
         vendor=${repo#driver-}
         name=open-audioctl-$repo
         description="${vendor^} audio device driver for open-audioctl"

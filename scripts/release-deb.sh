@@ -12,7 +12,7 @@ expected=$4
 arch=amd64
 case $repo in
     daemon) package=open-audioctl ;;
-    driver-razer|driver-sony|driver-soundcore|driver-technics) package=open-audioctl-$repo ;;
+    driver-fifine|driver-razer|driver-sony|driver-soundcore|driver-technics) package=open-audioctl-$repo ;;
     ui-plasma) package=open-audioctl-plasma; arch=all ;;
     *) fail "unknown repository $repo" ;;
 esac

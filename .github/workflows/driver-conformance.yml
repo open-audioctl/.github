@@ -81,7 +81,7 @@ jobs:
         if: ${{ inputs.kind == 'rust' }}
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libdbus-1-dev libudev-dev libssl-dev pkg-config python3
+          sudo apt-get install -y --no-install-recommends libasound2-dev libdbus-1-dev libpulse-dev libudev-dev libssl-dev pkg-config python3
 
       - name: Install Rust 1.100.1
         run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
