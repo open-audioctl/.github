@@ -71,6 +71,7 @@ Después, añade **Sonido y dispositivos de audio** al panel o a la bandeja del 
 
 | Repositorio | Función | Paquetes / crates |
 |---|---|---|
+| [`driver-fifine`](https://github.com/open-audioctl/driver-fifine) | Controlador del micrófono FIFINE AM8 y de la iluminación BM66PRO | AUR & `.deb`: `open-audioctl-driver-fifine` |
 | [`contract`](https://github.com/open-audioctl/contract) | Especificación común y herramientas de verificación de controladores | `open-audioctl-contract`, `open-audioctl-transport`, `open-audioctl-conformance` |
 | [`driver-common`](https://github.com/open-audioctl/driver-common) | Bibliotecas comunes de controladores y adaptadores para Linux | `open-audioctl-driver-runtime`, `open-audioctl-transport-linux`, `open-audioctl-airoha` |
 | [`daemon`](https://github.com/open-audioctl/daemon) | Demonio de sesión de Linux y CLI | AUR: `open-audioctl` |

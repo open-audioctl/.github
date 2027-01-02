@@ -71,6 +71,7 @@ systemctl --user enable --now open-audioctld.service
 
 | Репозиторий | Назначение | Пакеты / крейты |
 |---|---|---|
+| [`driver-fifine`](https://github.com/open-audioctl/driver-fifine) | Драйвер микрофона FIFINE AM8 и подсветки BM66PRO | AUR & `.deb`: `open-audioctl-driver-fifine` |
 | [`contract`](https://github.com/open-audioctl/contract) | Общая спецификация и инструменты проверки драйверов | `open-audioctl-contract`, `open-audioctl-transport`, `open-audioctl-conformance` |
 | [`driver-common`](https://github.com/open-audioctl/driver-common) | Общие библиотеки драйверов и адаптеры Linux | `open-audioctl-driver-runtime`, `open-audioctl-transport-linux`, `open-audioctl-airoha` |
 | [`daemon`](https://github.com/open-audioctl/daemon) | Демон пользовательского сеанса Linux и CLI | AUR: `open-audioctl` |

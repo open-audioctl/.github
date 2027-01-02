@@ -71,6 +71,7 @@ systemctl --user enable --now open-audioctld.service
 
 | 儲存庫 | 用途 | 套件 / Crate |
 |---|---|---|
+| [`driver-fifine`](https://github.com/open-audioctl/driver-fifine) | FIFINE AM8 麥克風與 BM66PRO 燈光驅動 | AUR & `.deb`: `open-audioctl-driver-fifine` |
 | [`contract`](https://github.com/open-audioctl/contract) | 共用規格和驅動程式驗證工具 | `open-audioctl-contract`, `open-audioctl-transport`, `open-audioctl-conformance` |
 | [`driver-common`](https://github.com/open-audioctl/driver-common) | 共用驅動程式庫和 Linux 轉接層 | `open-audioctl-driver-runtime`, `open-audioctl-transport-linux`, `open-audioctl-airoha` |
 | [`daemon`](https://github.com/open-audioctl/daemon) | Linux 工作階段背景服務與 CLI | AUR: `open-audioctl` |

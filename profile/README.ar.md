@@ -71,6 +71,7 @@ systemctl --user enable --now open-audioctld.service
 
 | المستودع | الغرض | الحزم / حزم Rust |
 |---|---|---|
+| [`driver-fifine`](https://github.com/open-audioctl/driver-fifine) | برنامج تشغيل ميكروفون FIFINE AM8 وإضاءة BM66PRO | AUR & `.deb`: `open-audioctl-driver-fifine` |
 | [`contract`](https://github.com/open-audioctl/contract) | مواصفات مشتركة وأدوات للتحقق من برامج التشغيل | `open-audioctl-contract`, `open-audioctl-transport`, `open-audioctl-conformance` |
 | [`driver-common`](https://github.com/open-audioctl/driver-common) | مكتبات مشتركة لبرامج التشغيل ومحوّلات لـ Linux | `open-audioctl-driver-runtime`, `open-audioctl-transport-linux`, `open-audioctl-airoha` |
 | [`daemon`](https://github.com/open-audioctl/daemon) | خدمة جلسة Linux وواجهة سطر أوامر | AUR: `open-audioctl` |

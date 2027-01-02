@@ -71,6 +71,7 @@ Ajoutez ensuite **Son et périphériques audio** au tableau de bord ou à la zon
 
 | Dépôt | Fonction | Paquets / crates |
 |---|---|---|
+| [`driver-fifine`](https://github.com/open-audioctl/driver-fifine) | Pilote du microphone FIFINE AM8 et de l’éclairage BM66PRO | AUR & `.deb`: `open-audioctl-driver-fifine` |
 | [`contract`](https://github.com/open-audioctl/contract) | Spécification commune et outils de vérification des pilotes | `open-audioctl-contract`, `open-audioctl-transport`, `open-audioctl-conformance` |
 | [`driver-common`](https://github.com/open-audioctl/driver-common) | Bibliothèques communes de pilotes et adaptateurs Linux | `open-audioctl-driver-runtime`, `open-audioctl-transport-linux`, `open-audioctl-airoha` |
 | [`daemon`](https://github.com/open-audioctl/daemon) | Démon de session Linux et CLI | AUR: `open-audioctl` |

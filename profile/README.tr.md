@@ -71,6 +71,7 @@ Ardından KDE Plasma paneline veya sistem tepsisine **Ses ve Ses Aygıtları** g
 
 | Depo | Amaç | Paketler / Crate’ler |
 |---|---|---|
+| [`driver-fifine`](https://github.com/open-audioctl/driver-fifine) | FIFINE AM8 mikrofon ve BM66PRO aydınlatma sürücüsü | AUR & `.deb`: `open-audioctl-driver-fifine` |
 | [`contract`](https://github.com/open-audioctl/contract) | Ortak belirtim ve sürücü doğrulama araçları | `open-audioctl-contract`, `open-audioctl-transport`, `open-audioctl-conformance` |
 | [`driver-common`](https://github.com/open-audioctl/driver-common) | Ortak sürücü kitaplıkları ve Linux bağdaştırıcıları | `open-audioctl-driver-runtime`, `open-audioctl-transport-linux`, `open-audioctl-airoha` |
 | [`daemon`](https://github.com/open-audioctl/daemon) | Linux oturum hizmeti ve CLI | AUR: `open-audioctl` |

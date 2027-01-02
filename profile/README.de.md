@@ -71,6 +71,7 @@ Füge anschließend **Klang und Audiogeräte** zur Kontrollleiste oder zum Syste
 
 | Repository | Zweck | Pakete / Crates |
 |---|---|---|
+| [`driver-fifine`](https://github.com/open-audioctl/driver-fifine) | Treiber für FIFINE-AM8-Mikrofon und BM66PRO-Beleuchtung | AUR & `.deb`: `open-audioctl-driver-fifine` |
 | [`contract`](https://github.com/open-audioctl/contract) | Gemeinsame Spezifikation und Werkzeuge zur Treiberprüfung | `open-audioctl-contract`, `open-audioctl-transport`, `open-audioctl-conformance` |
 | [`driver-common`](https://github.com/open-audioctl/driver-common) | Gemeinsame Treiberbibliotheken und Linux-Adapter | `open-audioctl-driver-runtime`, `open-audioctl-transport-linux`, `open-audioctl-airoha` |
 | [`daemon`](https://github.com/open-audioctl/daemon) | Linux-Sitzungsdaemon und CLI | AUR: `open-audioctl` |

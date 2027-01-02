@@ -71,6 +71,7 @@ systemctl --user enable --now open-audioctld.service
 
 | リポジトリ | 用途 | パッケージ / クレート |
 |---|---|---|
+| [`driver-fifine`](https://github.com/open-audioctl/driver-fifine) | FIFINE AM8 マイクと BM66PRO ライティング用ドライバー | AUR & `.deb`: `open-audioctl-driver-fifine` |
 | [`contract`](https://github.com/open-audioctl/contract) | 共通仕様とドライバー検証ツール | `open-audioctl-contract`, `open-audioctl-transport`, `open-audioctl-conformance` |
 | [`driver-common`](https://github.com/open-audioctl/driver-common) | 共通ドライバーライブラリと Linux アダプター | `open-audioctl-driver-runtime`, `open-audioctl-transport-linux`, `open-audioctl-airoha` |
 | [`daemon`](https://github.com/open-audioctl/daemon) | Linux セッションデーモンと CLI | AUR: `open-audioctl` |

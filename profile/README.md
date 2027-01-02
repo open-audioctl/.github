@@ -66,6 +66,7 @@ Install [the Plasma widget](https://github.com/open-audioctl/ui-plasma/releases/
 
 | Repository | Purpose | Packages / Crates |
 |---|---|---|
+| [`driver-fifine`](https://github.com/open-audioctl/driver-fifine) | FIFINE AM8 microphone and BM66PRO lighting driver | AUR & `.deb`: `open-audioctl-driver-fifine` |
 | [`contract`](https://github.com/open-audioctl/contract) | Shared specification and driver verification tools | crates: `open-audioctl-contract`, `open-audioctl-transport`, `open-audioctl-conformance` |
 | [`driver-common`](https://github.com/open-audioctl/driver-common) | Shared driver libraries and Linux adapters | crates: `open-audioctl-driver-runtime`, `open-audioctl-transport-linux`, `open-audioctl-airoha` |
 | [`daemon`](https://github.com/open-audioctl/daemon) | Linux session daemon and CLI | AUR & `.deb`: `open-audioctl` · crates: `open-audioctl-daemon`, `open-audioctl-cli` |

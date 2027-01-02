@@ -71,6 +71,7 @@ systemctl --user enable --now open-audioctld.service
 
 | 저장소 | 용도 | 패키지 / 크레이트 |
 |---|---|---|
+| [`driver-fifine`](https://github.com/open-audioctl/driver-fifine) | FIFINE AM8 마이크 및 BM66PRO 조명 드라이버 | AUR & `.deb`: `open-audioctl-driver-fifine` |
 | [`contract`](https://github.com/open-audioctl/contract) | 공통 사양 및 드라이버 검증 도구 | `open-audioctl-contract`, `open-audioctl-transport`, `open-audioctl-conformance` |
 | [`driver-common`](https://github.com/open-audioctl/driver-common) | 공통 드라이버 라이브러리 및 Linux 어댑터 | `open-audioctl-driver-runtime`, `open-audioctl-transport-linux`, `open-audioctl-airoha` |
 | [`daemon`](https://github.com/open-audioctl/daemon) | Linux 세션 데몬 및 CLI | AUR: `open-audioctl` |

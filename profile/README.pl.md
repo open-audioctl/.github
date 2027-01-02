@@ -71,6 +71,7 @@ Następnie dodaj **Dźwięk i urządzenia audio** do panelu lub zasobnika system
 
 | Repozytorium | Przeznaczenie | Pakiety / pakiety Rust |
 |---|---|---|
+| [`driver-fifine`](https://github.com/open-audioctl/driver-fifine) | Sterownik mikrofonu FIFINE AM8 i oświetlenia BM66PRO | AUR & `.deb`: `open-audioctl-driver-fifine` |
 | [`contract`](https://github.com/open-audioctl/contract) | Wspólna specyfikacja i narzędzia do weryfikacji sterowników | `open-audioctl-contract`, `open-audioctl-transport`, `open-audioctl-conformance` |
 | [`driver-common`](https://github.com/open-audioctl/driver-common) | Wspólne biblioteki sterowników i adaptery dla Linuksa | `open-audioctl-driver-runtime`, `open-audioctl-transport-linux`, `open-audioctl-airoha` |
 | [`daemon`](https://github.com/open-audioctl/daemon) | Demon sesji Linuksa i CLI | AUR: `open-audioctl` |
